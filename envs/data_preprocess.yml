@@ -1,0 +1,10 @@
+# envs/data.yml
+# Environment for data download and filtering scripts.
+
+channels:
+  - conda-forge
+  
+dependencies:
+  - python=3.10
+  - requests=2.32.5
+  - pandas=2.3.3

@@ -1,0 +1,123 @@
+# config/config.yml
+#
+# Main configuration file for the Snakemake workflow.
+
+# --- File Paths & Versioning ---
+# Input data path and run version.
+paths:
+  version: "v20251113_001"
+  raw_data: "data/raw/penguins.csv"
+  filtered_data: "data/filtered/penguins_no_NA.csv"
+  female_only_data: "data/filtered/penguins_female_only.csv"
+
+# --- Data Preprocessing Parameters ---
+data_preprocess:
+  data_get:
+    url: "https://raw.githubusercontent.com/allisonhorst/palmerpenguins/main/inst/extdata/penguins.csv"
+    
+    # All available columns in penguins.csv
+    all_columns:
+      - "species"
+      - "island"
+      - "bill_length_mm"
+      - "bill_depth_mm"
+      - "flipper_length_mm"
+      - "body_mass_g"
+      - "sex"
+      - "year"
+  
+  data_no_NA:
+    # Column to filter NA values from
+    filter_column: "sex"
+
+  data_female_only:
+    # Target sex category to retain in female-only preprocessing
+    target_sex: "female"
+
+# --- Statistics Parameters ---
+stats:
+  
+  # Columns to group by for pivot table
+  group_by:
+    - "sex"
+    - "species"
+  
+  # Measurement columns to aggregate
+  values:
+    - "bill_length_mm"
+    - "bill_depth_mm"
+    - "flipper_length_mm"
+    - "body_mass_g"
+  
+  # Aggregation functions to compute
+  aggfuncs:
+    - "mean"
+    - "median"
+    - "std"
+    - "count"
+  
+  # Sort order for categorical values (lower numbers sort first)
+  sort_order:
+    sex:
+      "female": 0
+      "male": 1
+  
+  # Rounding precision for each statistic type
+  rounding:
+    mean: 4
+    median: 4
+    std: 4
+    count: 0
+  
+  # Output format for statistics visualization files (pdf, png, svg, etc.)
+  output_format: "svg"
+  
+  # GLM analysis parameters
+  glm:
+    # Predictor variables to include in GLM models
+    predictors:
+      - "species"
+      - "island"
+      - "sex"
+      - "year"
+    
+    # P-value threshold for significance
+    significance_threshold: 0.05
+    
+    # GLM family type (gaussian, poisson, binomial)
+    model_family: "gaussian"
+    
+    # Whether to include interaction terms (not yet implemented)
+    include_interactions: false
+
+# --- Visualization Parameters ---
+visualize:
+  # Output format for visualization files (pdf, png, svg, etc.)
+  output_format: "svg"
+  
+  # UMAP visualization parameters
+  umap:
+    # Select dataset key from paths to supply to UMAP (e.g., "filtered_data", "female_only_data")
+    input_dataset: "female_only_data"
+    # The label column (for coloring the final plot)
+    label_column: "species"
+    
+    # The numerical features to use for UMAP
+    features:
+      - "bill_length_mm"
+      - "bill_depth_mm"
+      - "flipper_length_mm"
+      - "body_mass_g"
+    
+    # UMAP algorithm parameters
+    n_neighbors: [5, 10, 15]  # Number of neighbors to consider in UMAP, higher is more global, lower is more local
+    min_dist: [0.1, 0.2, 0.5] # Visualize different densities of points
+    metric: ["euclidean", "manhattan", "cosine"]  # Distance metrics to use for UMAP
+    random_state: 42          # For reproducibility, set to None for random seed
+
+# --- Purge Parameters ---
+# Configure purge behavior by editing the values below
+purge:
+  purge_results: true   # true = purge results directory
+  purge_data: false     # true = purge downloaded data files
+  purge_cache: false    # true = purge .snakemake cache directory

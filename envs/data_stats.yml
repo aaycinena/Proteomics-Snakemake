@@ -1,0 +1,14 @@
+# envs/data_stats.yml
+# Environment for the data stats script.
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.10
+  - pandas=2.3.3
+  - matplotlib
+  - seaborn
+  - statsmodels
+
+
